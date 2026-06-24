@@ -1,26 +1,22 @@
 import * as React from 'react';
-import * as TestUtils from 'react-dom/test-utils';
+import {render, screen} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import {expect, it} from '@jest/globals';
 import CheckboxWithLabel from '../CheckboxWithLabel';
 
-it('CheckboxWithLabel changes the text after click', () => {
-  const checkboxLabelRef: React.RefObject<HTMLLabelElement> = React.createRef();
-  const checkboxInputRef: React.RefObject<HTMLInputElement> = React.createRef();
-
-  TestUtils.renderIntoDocument(
+it('CheckboxWithLabel changes the text after click', async () => {
+  render(
     <CheckboxWithLabel
-      labelRef={checkboxLabelRef}
-      inputRef={checkboxInputRef}
+      labelRef={React.createRef()}
+      inputRef={React.createRef()}
       labelOn="On"
       labelOff="Off"
     />,
   );
 
-  const labelNode = checkboxLabelRef.current;
-  const inputNode = checkboxInputRef.current;
+  expect(screen.getByText('Off')).toBeTruthy();
 
-  expect(labelNode.textContent).toBe('Off');
+  await userEvent.click(screen.getByRole('checkbox'));
 
-  TestUtils.Simulate.change(inputNode);
-  expect(labelNode.textContent).toBe('On');
+  expect(screen.getByText('On')).toBeTruthy();
 });
